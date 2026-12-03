@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>海洋風智慧工作排程表</title>
+  <style>
+    :root {
+      --sky-top: #cbeafe;
+      --sky-bottom: #eef8ff;
+      --sea-light: #38bdf8;
+      --sea-mid: #0284c7;
+      --sea-deep: #0369a1;
+      --card: rgba(255, 255, 255, 0.94);
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #bae6fd;
+      --danger: #ef4444;
+      --p1: #fee2e2; --p1-text: #991b1b;
+      --p2: #ffedd5; --p2-text: #9a3412;
+      --p3: #fef3c7; --p3-text: #92400e;
+      --p4: #e0f2fe; --p4-text: #075985;
+      --p5: #f1f5f9; --p5-text: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 20px 40px;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 45%, #7dd3fc 100%);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* 頂部海洋動畫舞台 */
+    .ocean-banner {
+      position: relative;
+      width: 100vw;
+      margin-left: calc(-50vw + 50%);
+      height: 175px;
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f7ff 68%, #0ea5e9 68%, #0284c7 100%);
+      overflow: hidden;
+      border-bottom: 3px solid #0369a1;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 15px rgba(3, 105, 161, 0.15);
+    }
+
+    /* 太陽與微雲 */
+    .sun {
+      position: absolute;
+      top: 18px;
+      left: 60px;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fef08a 30%, #fde047 100%);
+      box-shadow: 0 0 24px rgba(253, 224, 71, 0.85);
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 999px;
+      height: 18px;
+      animation: cloudDrift 45s linear infinite;
+    }
+    .cloud::before, .cloud::after {
+      content: "";
+      position: absolute;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 50%;
+    }
+    .cloud-1 { width: 70px; top: 24px; left: 22%; }
+    .cloud-1::before { width: 28px; height: 28px; top: -12px; left: 10px; }
+    .cloud-1::after { width: 22px; height: 22px; top: -8px; right: 12px; }
+
+    .cloud-2 { width: 90px; top: 42px; left: 65%; animation-duration: 60s; }
+    .cloud-2::before { width: 34px; height: 34px; top: -15px; left: 14px; }
+    .cloud-2::after { width: 26px; height: 26px; top: -10px; right: 16px; }
+
+    @keyframes cloudDrift {
+      0% { transform: translateX(0); }
+      50% { transform: translateX(-40px); }
+      100% { transform: translateX(0); }
+    }
+
+    /* 小船與海鳥群組：由右至左循環航行 */
+    .sailing-group {
+      position: absolute;
+      bottom: 42px;
+      right: -220px;
+      width: 210px;
+      height: 115px;
+      animation: sailRightToLeft 22s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes sailRightToLeft {
+      0% {
+        right: -220px;
+      }
+      100% {
+        right: calc(100vw + 220px);
+      }
+    }
+
+    /* 小船上下搖擺 */
+    .boat-wrapper {
+      position: absolute;
+      bottom: 0;
+      left: 35px;
+      animation: boatBob 2.6s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+
+    @keyframes boatBob {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-5px) rotate(2.5deg); }
+    }
+
+    /* 海鳥飛翔動畫 */
+    .bird {
+      position: absolute;
+      animation: birdHover 2.2s ease-in-out infinite;
+    }
+    .bird-1 { top: 4px; left: 10px; animation-delay: 0s; }
+    .bird-2 { top: 18px; left: 135px; animation-delay: 0.7s; transform: scale(0.85); }
+    .bird-3 { top: 0px; left: 165px; animation-delay: 1.2s; transform: scale(0.75); }
+
+    @keyframes birdHover {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .wing {
+      transform-origin: center;
+      animation: flap 0.75s ease-in-out infinite alternate;
+    }
+
+    @keyframes flap {
+      0% { transform: scaleY(1); }
+      100% { transform: scaleY(0.45); }
+    }
+
+    /* 波浪層次 */
+    .wave {
+      position: absolute;
+      left: 0;
+      width: 200%;
+      height: 28px;
+      background-repeat: repeat-x;
+      background-size: 120px 28px;
+    }
+
+    .wave-back {
+      bottom: 34px;
+      opacity: 0.65;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 28'%3E%3Cpath d='M0 14 Q 30 2 60 14 T 120 14 V 28 H 0 Z' fill='%230284c7'/%3E%3C/svg%3E");
+      animation: waveMove 7s linear infinite;
+    }
+
+    .wave-front {
+      bottom: 14px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 28'%3E%3Cpath d='M0 14 Q 30 24 60 14 T 120 14 V 28 H 0 Z' fill='%230369a1'/%3E%3C/svg%3E");
+      animation: waveMoveReverse 5s linear infinite;
+    }
+
+    .sea-floor {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 16px;
+      background: #0369a1;
+    }
+
+    @keyframes waveMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-120px); }
+    }
+
+    @keyframes waveMoveReverse {
+      0% { transform: translateX(-120px); }
+      100% { transform: translateX(0); }
+    }
+
+    /* 主內容區塊 */
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(8px);
+      padding: 16px 22px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 4px 16px rgba(2, 132, 199, 0.1);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      color: #0c4a6e;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #0369a1;
+      margin-top: 4px;
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 6px 20px rgba(2, 132, 199, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      margin-bottom: 20px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 2fr 1.2fr 1.2fr 1.15fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    @media (max-width: 780px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #0c4a6e;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #f8fafc;
+      color: var(--text);
+      transition: all 0.2s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      background: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18);
+    }
+
+    button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.05s;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      border: 1px solid #fecaca;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 0.85rem;
+      padding: 8px 14px;
+      border: 1px solid #bae6fd;
+    }
+
+    .btn-secondary:hover {
+      background: #bae6fd;
+    }
+
+    .table-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .table-title {
+      color: #0c4a6e;
+      font-size: 1.05rem;
+    }
+
+    .badge-info {
+      font-size: 0.82rem;
+      color: #0369a1;
+      background: #f0f9ff;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #bae6fd;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 730px;
+    }
+
+    th {
+      text-align: left;
+      padding: 12px;
+      font-size: 0.85rem;
+      color: #0c4a6e;
+      border-bottom: 2px solid #bae6fd;
+      background: #f0f9ff;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e0f2fe;
+      vertical-align: middle;
+    }
+
+    tr:hover td {
+      background-color: #f0f9ff;
+    }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-weight: 700;
+      font-size: 0.85rem;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    tr:nth-child(1) .rank-badge {
+      background: #ef4444;
+      color: #fff;
+    }
+
+    tr:nth-child(2) .rank-badge {
+      background: #f97316;
+      color: #fff;
+    }
+
+    tr:nth-child(3) .rank-badge {
+      background: #eab308;
+      color: #fff;
+    }
+
+    .cell-input {
+      padding: 6px 8px !important;
+      font-size: 0.9rem !important;
+      border-color: transparent !important;
+      background: transparent !important;
+    }
+
+    .cell-input:hover, .cell-input:focus {
+      border-color: #7dd3fc !important;
+      background: #fff !important;
+    }
+
+    .imp-select {
+      font-weight: 600;
+      border-radius: 6px;
+      padding: 5px 8px !important;
+      font-size: 0.88rem !important;
+    }
+
+    .imp-1 { background-color: var(--p1) !important; color: var(--p1-text) !important; }
+    .imp-2 { background-color: var(--p2) !important; color: var(--p2-text) !important; }
+    .imp-3 { background-color: var(--p3) !important; color: var(--p3-text) !important; }
+    .imp-4 { background-color: var(--p4) !important; color: var(--p4-text) !important; }
+    .imp-5 { background-color: var(--p5) !important; color: var(--p5-text) !important; }
+
+    .days-tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .days-overdue { background: #fee2e2; color: #991b1b; }
+    .days-urgent { background: #ffedd5; color: #9a3412; }
+    .days-soon { background: #fef3c7; color: #92400e; }
+    .days-normal { background: #dcfce7; color: #166534; }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0c4a6e;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.25s, transform 0.25s;
+      pointer-events: none;
+      box-shadow: 0 4px 12px rgba(3, 105, 161, 0.25);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- 頂部海洋動態橫幅 -->
+  <div class="ocean-banner" aria-hidden="true">
+    <div class="sun"></div>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+
+    <!-- 由右至左循環航行的小船 + 伴隨海鳥 -->
+    <div class="sailing-group">
+      <!-- 海鳥 1 -->
+      <svg class="bird bird-1" width="34" height="20" viewBox="0 0 34 20" fill="none">
+        <path class="wing" d="M2 14 Q 9 3 17 12 Q 25 3 32 14" stroke="#0c4a6e" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+      </svg>
+      <!-- 海鳥 2 -->
+      <svg class="bird bird-2" width="34" height="20" viewBox="0 0 34 20" fill="none">
+        <path class="wing" d="M2 14 Q 9 3 17 12 Q 25 3 32 14" stroke="#0c4a6e" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+      </svg>
+      <!-- 海鳥 3 -->
+      <svg class="bird bird-3" width="34" height="20" viewBox="0 0 34 20" fill="none">
+        <path class="wing" d="M2 14 Q 9 3 17 12 Q 25 3 32 14" stroke="#0c4a6e" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+      </svg>
+
+      <!-- 朝左航行的帆船 -->
+      <div class="boat-wrapper">
+        <svg width="110" height="82" viewBox="0 0 110 82" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- 桅杆 -->
+          <rect x="53" y="10" width="4" height="48" rx="2" fill="#78350f"/>
+          <!-- 頂端小旗幟（朝右飄揚，代表向左前進） -->
+          <polygon points="57,11 73,15 57,19" fill="#ef4444"/>
+          <!-- 前主帆（朝左） -->
+          <path d="M52 14 L18 53 L52 53 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+          <!-- 後副帆 -->
+          <path d="M58 20 L84 53 L58 53 Z" fill="#fef08a" stroke="#fde047" stroke-width="1.2"/>
+          <!-- 船身（船頭朝左尖起） -->
+          <path d="M10 56 L98 56 L86 73 C84 75 80 76 76 76 L30 76 C24 76 18 72 10 56 Z" fill="#b45309"/>
+          <!-- 船身白色飾條 -->
+          <path d="M14 61 L94 61 L91 65 L17 65 Z" fill="#f8fafc"/>
+          <!-- 舷窗 -->
+          <circle cx="42" cy="69" r="2.5" fill="#bae6fd"/>
+          <circle cx="55" cy="69" r="2.5" fill="#bae6fd"/>
+          <circle cx="68" cy="69" r="2.5" fill="#bae6fd"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 海浪 -->
+    <div class="wave wave-back"></div>
+    <div class="wave wave-front"></div>
+    <div class="sea-floor"></div>
+  </div>
+
+  <div class="container">
+    <header>
+      <div>
+        <h1>⚓ 海洋智慧工作排程表</h1>
+        <div class="subtitle">排序策略：<strong>重要程度（1 最重要 → 5）優先</strong>，重要程度相同時依<strong>快到結束日期</strong>自動排程</div>
+      </div>
+      <div>
+        <button type="button" class="btn-secondary" onclick="resetSampleData()">重設範例資料</button>
+      </div>
+    </header>
+
+    <!-- 新增工作表單 -->
+    <section class="card">
+      <form id="taskForm" class="form-grid" onsubmit="handleAddTask(event)">
+        <div>
+          <label for="taskName">工作名稱</label>
+          <input type="text" id="taskName" placeholder="例如：完成季度專案簡報" required />
+        </div>
+        <div>
+          <label for="startDate">開始日期</label>
+          <input type="date" id="startDate" required />
+        </div>
+        <div>
+          <label for="endDate">結束日期</label>
+          <input type="date" id="endDate" required />
+        </div>
+        <div>
+          <label for="importance">重要程度 (1~5)</label>
+          <select id="importance" required>
+            <option value="1">1 - 最重要 (極高)</option>
+            <option value="2">2 - 重要 (高)</option>
+            <option value="3" selected>3 - 普通 (中)</option>
+            <option value="4">4 - 次要 (低)</option>
+            <option value="5">5 - 最低 (可延後)</option>
+          </select>
+        </div>
+        <div>
+          <button type="submit" class="btn-primary">＋ 新增工作</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 排程清單 -->
+    <section class="card">
+      <div class="table-header-bar">
+        <strong class="table-title">🧭 自動排程結果（共 <span id="taskCount">0</span> 項工作）</strong>
+        <span class="badge-info">💡 直接點擊表格內的名稱、日期或重要程度修改，系統將立即自動重新排程並儲存</span>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 70px;">優先序</th>
+              <th>工作名稱</th>
+              <th style="width: 155px;">開始日期</th>
+              <th style="width: 155px;">結束日期</th>
+              <th style="width: 150px;">重要程度 (1~5)</th>
+              <th style="width: 120px;">到期狀態</th>
+              <th style="width: 80px;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="taskTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast">已自動重新排程</div>
+
+  <script>
+    const STORAGE_KEY = 'ocean_work_schedule_tasks_v1';
+    let tasks = [];
+    let toastTimer = null;
+
+    function getTodayStr(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function getDefaultTasks() {
+      return [
+        { id: crypto.randomUUID(), name: '客戶提案簡報最終確認', startDate: getTodayStr(-1), endDate: getTodayStr(1), importance: 1 },
+        { id: crypto.randomUUID(), name: '系統安全性漏洞修補', startDate: getTodayStr(0), endDate: getTodayStr(2), importance: 1 },
+        { id: crypto.randomUUID(), name: '月度預算與報表核對', startDate: getTodayStr(0), endDate: getTodayStr(3), importance: 2 },
+        { id: crypto.randomUUID(), name: '團隊週會資料彙整', startDate: getTodayStr(1), endDate: getTodayStr(5), importance: 3 },
+        { id: crypto.randomUUID(), name: '整理雲端共用資料夾歸檔', startDate: getTodayStr(2), endDate: getTodayStr(10), importance: 4 }
+      ];
+    }
+
+    function init() {
+      document.getElementById('startDate').value = getTodayStr(0);
+      document.getElementById('endDate').value = getTodayStr(3);
+
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          tasks = JSON.parse(saved);
+        } catch (e) {
+          tasks = getDefaultTasks();
+        }
+      } else {
+        tasks = getDefaultTasks();
+      }
+      autoScheduleAndRender(false);
+    }
+
+    // 排序策略：1. 重要程度 (1 -> 5)  2. 結束日期 (越快到期越前面)  3. 開始日期
+    function sortTasks() {
+      tasks.sort((a, b) => {
+        const impDiff = Number(a.importance) - Number(b.importance);
+        if (impDiff !== 0) return impDiff;
+
+        if (a.endDate !== b.endDate) {
+          return a.endDate.localeCompare(b.endDate);
+        }
+
+        return a.startDate.localeCompare(b.startDate);
+      });
+    }
+
+    function saveTasks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    }
+
+    function showToast(msg = '已自動重新排程') {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 1800);
+    }
+
+    function getDueBadge(endDateStr) {
+      const today = new Date(getTodayStr(0) + 'T00:00:00');
+      const end = new Date(endDateStr + 'T00:00:00');
+      const diffDays = Math.round((end - today) / (1000 * 60 * 60 * 24));
+
+      if (diffDays < 0) {
+        return `<span class="days-tag days-overdue">已逾期 ${Math.abs(diffDays)} 天</span>`;
+      } else if (diffDays === 0) {
+        return `<span class="days-tag days-urgent">今天到期</span>`;
+      } else if (diffDays <= 3) {
+        return `<span class="days-tag days-soon">剩 ${diffDays} 天</span>`;
+      } else {
+        return `<span class="days-tag days-normal">剩 ${diffDays} 天</span>`;
+      }
+    }
+
+    function autoScheduleAndRender(notify = true, toastMsg = '已自動重新排程') {
+      sortTasks();
+      saveTasks();
+      renderTable();
+      if (notify) showToast(toastMsg);
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('taskTableBody');
+      document.getElementById('taskCount').textContent = tasks.length;
+
+      if (tasks.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">目前沒有排程中的工作，請由上方表單新增。</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = tasks.map((task, index) => `
+        <tr>
+          <td><span class="rank-badge">${index + 1}</span></td>
+          <td>
+            <input type="text" class="cell-input" value="${escapeHtml(task.name)}"
+              onchange="updateTaskField('${task.id}', 'name', this.value)" />
+          </td>
+          <td>
+            <input type="date" class="cell-input" value="${task.startDate}"
+              onchange="updateTaskField('${task.id}', 'startDate', this.value)" />
+          </td>
+          <td>
+            <input type="date" class="cell-input" value="${task.endDate}"
+              onchange="updateTaskField('${task.id}', 'endDate', this.value)" />
+          </td>
+          <td>
+            <select class="imp-select imp-${task.importance}"
+              onchange="updateTaskField('${task.id}', 'importance', Number(this.value))">
+              <option value="1" ${Number(task.importance) === 1 ? 'selected' : ''}>1 - 最重要</option>
+              <option value="2" ${Number(task.importance) === 2 ? 'selected' : ''}>2 - 重要</option>
+              <option value="3" ${Number(task.importance) === 3 ? 'selected' : ''}>3 - 普通</option>
+              <option value="4" ${Number(task.importance) === 4 ? 'selected' : ''}>4 - 次要</option>
+              <option value="5" ${Number(task.importance) === 5 ? 'selected' : ''}>5 - 最低</option>
+            </select>
+          </td>
+          <td>${getDueBadge(task.endDate)}</td>
+          <td>
+            <button type="button" class="btn-danger" onclick="deleteTask('${task.id}')">刪除</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function handleAddTask(event) {
+      event.preventDefault();
+      const nameInput = document.getElementById('taskName');
+      const startInput = document.getElementById('startDate');
+      const endInput = document.getElementById('endDate');
+      const impInput = document.getElementById('importance');
+
+      const name = nameInput.value.trim();
+      const startDate = startInput.value;
+      const endDate = endInput.value;
+      const importance = Number(impInput.value);
+
+      if (!name || !startDate || !endDate) return;
+
+      if (endDate < startDate) {
+        alert('結束日期不能早於開始日期！');
+        return;
+      }
+
+      tasks.push({
+        id: crypto.randomUUID(),
+        name,
+        startDate,
+        endDate,
+        importance
+      });
+
+      nameInput.value = '';
+      autoScheduleAndRender(true, '已新增工作並自動重新排程');
+    }
+
+    function updateTaskField(id, field, value) {
+      const task = tasks.find(t => t.id === id);
+      if (!task) return;
+
+      if (field === 'name') {
+        const trimmed = value.trim();
+        if (!trimmed) {
+          alert('工作名稱不能為空');
+          renderTable();
+          return;
+        }
+        task.name = trimmed;
+      } else if (field === 'startDate') {
+        if (!value) return;
+        if (value > task.endDate) {
+          alert('開始日期不能晚於結束日期！');
+          renderTable();
+          return;
+        }
+        task.startDate = value;
+      } else if (field === 'endDate') {
+        if (!value) return;
+        if (value < task.startDate) {
+          alert('結束日期不能早於開始日期！');
+          renderTable();
+          return;
+        }
+        task.endDate = value;
+      } else if (field === 'importance') {
+        task.importance = Number(value);
+      }
+
+      autoScheduleAndRender(true, '資料已異動，自動重新排程完成');
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      autoScheduleAndRender(true, '已刪除工作並更新排程');
+    }
+
+    function resetSampleData() {
+      tasks = getDefaultTasks();
+      autoScheduleAndRender(true, '已重設為預設範例工作');
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    init();
+  </script>
+</body>
+</html>
